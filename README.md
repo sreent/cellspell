@@ -116,7 +116,14 @@ SELECT ?name WHERE {
 
 Planned backends: RDFLib, Oxigraph, remote endpoints
 
-### 🔜 `%%mongodb` — MongoDB queries (planned)
+### ✅ `%%mongodb` — MongoDB queries via PyMongo
+
+Run MongoDB commands using **mongosh-style syntax**. The cell magic accepts
+trailing commas, `ISODate(...)`, `ObjectId(...)`, `NumberLong(...)`,
+`NumberDecimal(...)`, and JS line/block comments — translating to MongoDB
+Extended JSON v2 before parsing with `bson.json_util`.
+
+**Prerequisites:** `pip install cellspell[mongodb]`
 
 ```python
 %mongo_connect mongodb://localhost:27017/mydb
@@ -124,10 +131,35 @@ Planned backends: RDFLib, Oxigraph, remote endpoints
 
 ```python
 %%mongodb
-db.users.find({ "age": { "$gt": 25 } })
+db.films.insert({
+    "title": "Star Trek Into Darkness",
+    "year": 2013,
+    "genre": ["Action", "Adventure", "Sci-Fi",],   // trailing comma OK
+    "releases": [
+        { "country": "USA",     "date": ISODate("2013-05-17"), "prerelease": true  },
+        { "country": "Germany", "date": ISODate("2013-05-02"), "prerelease": false }
+    ]
+})
 ```
 
-Planned backend: PyMongo
+```python
+%%mongodb
+db.films.find({ "genre": { "$in": ["Sci-Fi"] } })
+```
+
+**All MongoDB commands:**
+
+| Command | Description |
+|---------|-------------|
+| `%mongo_connect <uri>` | Connect to a MongoDB instance |
+| `%mongo_info` | Show URI, database, and collections |
+| `%%mongodb` | Run `db.<collection>.<method>(...)` against the connected DB |
+
+Supported methods (mongosh names map to PyMongo): `insert` / `insertOne` /
+`insertMany`, `find` / `findOne`, `updateOne` / `updateMany`, `replaceOne`,
+`deleteOne` / `deleteMany`, `count` / `countDocuments`, `aggregate`,
+`distinct`, `drop`. If not connected, the magic prints the parsed call so
+you can verify your syntax.
 
 ### 🔜 `%%gql` — ISO GQL queries (planned)
 
@@ -154,9 +186,9 @@ cellspell/
 ├── __init__.py              # %load_ext cellspell (loads all)
 └── spells/
     ├── xpath.py             # %load_ext cellspell.xpath
+    ├── mongodb.py           # %load_ext cellspell.mongodb
     ├── cypher.py            # %load_ext cellspell.cypher    (planned)
     ├── sparql.py            # %load_ext cellspell.sparql    (planned)
-    ├── mongodb.py           # %load_ext cellspell.mongodb   (planned)
     └── gql.py               # %load_ext cellspell.gql       (planned)
 ```
 
