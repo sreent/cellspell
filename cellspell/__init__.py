@@ -2,9 +2,9 @@
 
 Available spells:
     %%xpath    — XPath queries via xmllint
+    %%mongodb  — MongoDB queries via PyMongo (mongosh-style syntax)
     %%cypher   — Cypher queries via Neo4j / KùzuDB  (planned)
     %%sparql   — SPARQL queries via RDFLib           (planned)
-    %%mongodb  — MongoDB queries via PyMongo          (planned)
     %%gql      — ISO GQL queries                      (planned)
 
 Usage:
@@ -25,10 +25,17 @@ def load_ipython_extension(ipython):
 
     load_xpath(ipython)
 
+    try:
+        from .spells.mongodb import load_ipython_extension as load_mongodb
+
+        load_mongodb(ipython)
+    except (ImportError, RuntimeError):
+        # bson/pymongo not installed — skip mongodb spell
+        pass
+
     # Future spells — uncomment as they become available:
     # from .spells.cypher import load_ipython_extension as load_cypher
     # from .spells.sparql import load_ipython_extension as load_sparql
-    # from .spells.mongodb import load_ipython_extension as load_mongodb
 
     print(f"🔮 cellspell v{__version__} — spellbook loaded")
 
